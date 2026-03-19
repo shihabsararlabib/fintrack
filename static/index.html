@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FinTrack — Personal finance dashboard to track income, expenses, budgets, and spending analytics.">
+    <title>FinTrack — Personal Finance Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-left">
+            <div class="logo">
+                <span class="logo-icon">💰</span>
+                <h1>FinTrack</h1>
+            </div>
+            <p class="tagline">Personal Finance Dashboard</p>
+        </div>
+        <div class="header-right">
+            <div class="month-selector">
+                <button id="prev-month" class="btn-icon" aria-label="Previous month">‹</button>
+                <span id="current-month-label">March 2026</span>
+                <button id="next-month" class="btn-icon" aria-label="Next month">›</button>
+            </div>
+            <button id="btn-add-transaction" class="btn-primary">
+                <span>+</span> Add Transaction
+            </button>
+        </div>
+    </header>
+
+    <main id="app-main">
+        <!-- Summary Cards -->
+        <section id="summary-cards" class="card-grid">
+            <div class="stat-card income-card" id="card-income">
+                <div class="stat-icon">📈</div>
+                <div class="stat-info">
+                    <span class="stat-label">Income</span>
+                    <span class="stat-value" id="stat-income">$0.00</span>
+                </div>
+                <div class="stat-glow"></div>
+            </div>
+            <div class="stat-card expense-card" id="card-expense">
+                <div class="stat-icon">📉</div>
+                <div class="stat-info">
+                    <span class="stat-label">Expenses</span>
+                    <span class="stat-value" id="stat-expense">$0.00</span>
+                </div>
+                <div class="stat-glow"></div>
+            </div>
+            <div class="stat-card balance-card" id="card-balance">
+                <div class="stat-icon">💵</div>
+                <div class="stat-info">
+                    <span class="stat-label">Net Balance</span>
+                    <span class="stat-value" id="stat-balance">$0.00</span>
+                </div>
+                <div class="stat-glow"></div>
+            </div>
+            <div class="stat-card savings-card" id="card-savings">
+                <div class="stat-icon">🏦</div>
+                <div class="stat-info">
+                    <span class="stat-label">Savings Rate</span>
+                    <span class="stat-value" id="stat-savings">0%</span>
+                </div>
+                <div class="stat-glow"></div>
+            </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section id="charts-row" class="charts-grid">
+            <div class="chart-card glass-card" id="chart-donut-card">
+                <h2>Spending by Category</h2>
+                <div class="chart-container">
+                    <canvas id="donut-chart" width="280" height="280"></canvas>
+                    <div id="donut-legend" class="chart-legend"></div>
+                </div>
+                <p class="empty-state" id="donut-empty" style="display:none;">No expenses this month</p>
+            </div>
+            <div class="chart-card glass-card" id="chart-trend-card">
+                <h2>Monthly Trend</h2>
+                <div class="chart-container trend-container">
+                    <canvas id="trend-chart" width="500" height="280"></canvas>
+                </div>
+                <p class="empty-state" id="trend-empty" style="display:none;">No data available</p>
+            </div>
+        </section>
+
+        <!-- Budget Section -->
+        <section id="budgets-section" class="glass-card">
+            <div class="section-header">
+                <h2>Budgets</h2>
+                <button id="btn-add-budget" class="btn-secondary">+ Set Budget</button>
+            </div>
+            <div id="budgets-list" class="budgets-grid">
+                <p class="empty-state" id="budgets-empty">No budgets set. Click "+ Set Budget" to get started.</p>
+            </div>
+        </section>
+
+        <!-- Transactions Table -->
+        <section id="transactions-section" class="glass-card">
+            <div class="section-header">
+                <h2>Recent Transactions</h2>
+                <button id="btn-import-csv" class="btn-secondary">📄 Import CSV</button>
+            </div>
+            <div class="table-wrapper">
+                <table id="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body">
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty-state" id="transactions-empty" style="display:none;">No transactions yet. Add one above!</p>
+        </section>
+    </main>
+
+    <!-- Add Transaction Modal -->
+    <div id="modal-overlay" class="modal-overlay" style="display:none;">
+        <div class="modal glass-card" id="modal-transaction">
+            <div class="modal-header">
+                <h2>Add Transaction</h2>
+                <button class="btn-close" id="modal-close">&times;</button>
+            </div>
+            <form id="form-transaction">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="txn-type">Type</label>
+                        <div class="type-toggle">
+                            <button type="button" class="type-btn active" data-type="expense" id="type-expense">Expense</button>
+                            <button type="button" class="type-btn" data-type="income" id="type-income">Income</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="txn-amount">Amount ($)</label>
+                        <input type="number" id="txn-amount" step="0.01" min="0.01" placeholder="0.00" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="txn-category">Category</label>
+                        <select id="txn-category" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="txn-date">Date</label>
+                        <input type="date" id="txn-date" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="txn-description">Description</label>
+                    <input type="text" id="txn-description" placeholder="Coffee at Starbucks..." maxlength="200">
+                </div>
+                <button type="submit" class="btn-primary btn-full" id="btn-submit-txn">Add Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Budget Modal -->
+    <div id="budget-modal-overlay" class="modal-overlay" style="display:none;">
+        <div class="modal glass-card" id="modal-budget">
+            <div class="modal-header">
+                <h2>Set Monthly Budget</h2>
+                <button class="btn-close" id="budget-modal-close">&times;</button>
+            </div>
+            <form id="form-budget">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="budget-category">Category</label>
+                        <select id="budget-category" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="budget-limit">Monthly Limit ($)</label>
+                        <input type="number" id="budget-limit" step="0.01" min="1" placeholder="500.00" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary btn-full" id="btn-submit-budget">Set Budget</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CSV Import Modal -->
+    <div id="csv-modal-overlay" class="modal-overlay" style="display:none;">
+        <div class="modal glass-card" id="modal-csv">
+            <div class="modal-header">
+                <h2>Import CSV</h2>
+                <button class="btn-close" id="csv-modal-close">&times;</button>
+            </div>
+            <div class="csv-import-body">
+                <div id="csv-drop-zone" class="drop-zone">
+                    <span class="drop-icon">📄</span>
+                    <p>Drag & drop a CSV file here</p>
+                    <p class="drop-hint">or click to browse</p>
+                    <input type="file" id="csv-file-input" accept=".csv" hidden>
+                </div>
+                <div class="csv-info">
+                    <p><strong>Expected columns:</strong></p>
+                    <code>date, amount, type, category, description</code>
+                    <p class="drop-hint">Type should be "income" or "expense"</p>
+                </div>
+                <div id="csv-result" class="csv-result" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer id="app-footer">
+        <p>FinTrack &copy; 2026 — Track your finances with clarity</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
