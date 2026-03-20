@@ -798,6 +798,49 @@ body::before {
     font-size: 0.9rem;
 }
 
+/* ======== Toast Notifications ======== */
+#toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.toast {
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 500;
+    max-width: 380px;
+    pointer-events: auto;
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.3s, transform 0.3s;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.toast-error {
+    background: var(--expense-soft);
+    color: var(--expense);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+.toast-success {
+    background: var(--income-soft);
+    color: var(--income);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
 /* ======== Footer ======== */
 #app-footer {
     text-align: center;

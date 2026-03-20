@@ -3,20 +3,18 @@ package main
 import (
 	"log"
 	"net/http"
-	"os"
 	"path/filepath"
 
 	"fintrack/internal/api"
+	"fintrack/internal/config"
 	"fintrack/internal/db"
 )
 
 func main() {
+	cfg := config.Load()
+
 	// Database
-	dbPath := os.Getenv("FINTRACK_DB")
-	if dbPath == "" {
-		dbPath = "fintrack.db"
-	}
-	database, err := db.New(dbPath)
+	database, err := db.New(cfg.DBPath)
 	if err != nil {
 		log.Fatalf("Failed to open database: %v", err)
 	}
@@ -35,13 +33,8 @@ func main() {
 	mux.Handle("/", fs)
 
 	// Start server
-	addr := os.Getenv("FINTRACK_ADDR")
-	if addr == "" {
-		addr = ":8080"
-	}
-
-	log.Printf("🚀 FinTrack running at http://localhost%s", addr)
-	if err := http.ListenAndServe(addr, api.Middleware(mux)); err != nil {
+	log.Printf("🚀 FinTrack running at http://localhost%s", cfg.Addr)
+	if err := http.ListenAndServe(cfg.Addr, api.Middleware(mux)); err != nil {
 		log.Fatal(err)
 	}
 }
