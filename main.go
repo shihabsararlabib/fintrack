@@ -24,11 +24,14 @@ func main() {
 	mux := http.NewServeMux()
 
 	// API routes
-	srv := api.NewServer(database)
+	srv := api.NewServer(database, cfg)
 	srv.RegisterRoutes(mux)
 
-	// Static files — serve the frontend
+	// Protected dashboard page
 	staticDir := filepath.Join(".", "static")
+	mux.HandleFunc("/dashboard", srv.ServeProtectedPage(filepath.Join(staticDir, "dashboard.html")))
+
+	// Static files — serve the frontend (landing, login, assets)
 	fs := http.FileServer(http.Dir(staticDir))
 	mux.Handle("/", fs)
 

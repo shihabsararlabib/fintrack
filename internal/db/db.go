@@ -22,8 +22,11 @@ type store struct {
 	Categories   []models.Category    `json:"categories"`
 	Transactions []models.Transaction `json:"transactions"`
 	Budgets      []models.Budget      `json:"budgets"`
+	Users        []models.User        `json:"users"`
+	Sessions     []models.Session     `json:"sessions"`
 	NextTxnID    int64                `json:"next_txn_id"`
 	NextBudgetID int64                `json:"next_budget_id"`
+	NextUserID   int64                `json:"next_user_id"`
 }
 
 // New opens (or creates) the JSON database file.
@@ -31,7 +34,7 @@ func New(path string) (*DB, error) {
 	d := &DB{path: path}
 
 	if _, err := os.Stat(path); os.IsNotExist(err) {
-		d.data = store{NextTxnID: 1, NextBudgetID: 1}
+		d.data = store{NextTxnID: 1, NextBudgetID: 1, NextUserID: 1}
 		d.seed()
 		return d, d.flush()
 	}

@@ -1,8 +1,9 @@
 // FinTrack — Event Handlers
 
-import { currentMonth, setCurrentMonth } from './state.js';
+import { currentMonth, setCurrentMonth, localYM, localYMD } from './state.js';
 import { api, formatMonthLabel, debounce, showToast } from './api.js';
 import { populateCategorySelects, loadBudgets, loadCategoryBreakdown, loadTrend, refreshAll } from './ui.js';
+import { processReceiptImage } from './ocr.js';
 
 // ---------------------------------------------------------------------------
 // Month Navigation
@@ -15,7 +16,7 @@ function updateMonthLabel() {
 function changeMonth(delta) {
     const [y, m] = currentMonth.split('-').map(Number);
     const d = new Date(y, m - 1 + delta, 1);
-    setCurrentMonth(d.toISOString().slice(0, 7));
+    setCurrentMonth(localYM(d));
     updateMonthLabel();
     refreshAll();
 }
@@ -59,10 +60,39 @@ export function setupEvents() {
     document.getElementById('prev-month').addEventListener('click', () => changeMonth(-1));
     document.getElementById('next-month').addEventListener('click', () => changeMonth(1));
 
+    // Logout
+    const btnLogout = document.getElementById('btn-logout');
+    if (btnLogout) {
+        btnLogout.addEventListener('click', async () => {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+                window.location.replace('/');
+            } catch (err) {
+                console.error('Logout failed', err);
+            }
+        });
+    }
+
+    // OCR Scanning
+    const btnScan = document.getElementById('btn-scan-receipt');
+    const scanInput = document.getElementById('scan-receipt-input');
+    if (btnScan && scanInput) {
+        btnScan.addEventListener('click', () => scanInput.click());
+        scanInput.addEventListener('change', () => {
+            if (scanInput.files.length) {
+                processReceiptImage(scanInput.files[0]);
+                scanInput.value = ''; // reset so you can scan the same image again if needed
+            }
+        });
+    }
+
+    // Theme switching redraw
+    window.addEventListener('themeChanged', () => refreshAll());
+
     // Add transaction modal
     const modalOverlay = document.getElementById('modal-overlay');
     document.getElementById('btn-add-transaction').addEventListener('click', () => {
-        document.getElementById('txn-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('txn-date').value = localYMD(new Date());
         modalOverlay.style.display = 'flex';
     });
     document.getElementById('modal-close').addEventListener('click', () => {
@@ -97,6 +127,18 @@ export function setupEvents() {
                 method: 'POST',
                 body: JSON.stringify(txn),
             });
+            
+            // Fallout Boy Animation Trigger
+            if (txn.type === 'income') {
+                const fallout = document.getElementById('fallout-container');
+                if (fallout) {
+                    fallout.classList.remove('active');
+                    void fallout.offsetWidth; // trigger reflow
+                    fallout.classList.add('active');
+                    setTimeout(() => fallout.classList.remove('active'), 3000);
+                }
+            }
+
             modalOverlay.style.display = 'none';
             document.getElementById('form-transaction').reset();
             document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));

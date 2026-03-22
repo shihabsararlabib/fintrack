@@ -24,6 +24,11 @@ export function drawDonutChart(canvas, data) {
     const innerR = 75;
     const total = data.reduce((s, d) => s + d.total, 0);
 
+    const style = getComputedStyle(document.documentElement);
+    const textColor = style.getPropertyValue('--text-primary').trim() || '#f1f5f9';
+    const mutedColor = style.getPropertyValue('--text-muted').trim() || '#64748b';
+    const bgColor = style.getPropertyValue('--bg-card').trim() || '#161628';
+
     let startAngle = -Math.PI / 2;
 
     data.forEach((item) => {
@@ -42,7 +47,7 @@ export function drawDonutChart(canvas, data) {
         ctx.arc(cx, cy, outerR, startAngle, endAngle);
         ctx.arc(cx, cy, innerR, endAngle, startAngle, true);
         ctx.closePath();
-        ctx.strokeStyle = '#161628';
+        ctx.strokeStyle = bgColor;
         ctx.lineWidth = 2;
         ctx.stroke();
 
@@ -50,12 +55,12 @@ export function drawDonutChart(canvas, data) {
     });
 
     // Center text
-    ctx.fillStyle = '#f1f5f9';
+    ctx.fillStyle = textColor;
     ctx.font = '700 22px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(formatCurrency(total), cx, cy - 8);
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = mutedColor;
     ctx.font = '400 12px Inter, sans-serif';
     ctx.fillText('Total Spent', cx, cy + 14);
 }
@@ -77,6 +82,11 @@ export function drawTrendChart(canvas, data) {
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, w, h);
 
+    const style = getComputedStyle(document.documentElement);
+    const mutedColor = style.getPropertyValue('--text-muted').trim() || '#64748b';
+    const secondaryColor = style.getPropertyValue('--text-secondary').trim() || '#94a3b8';
+    const gridColor = style.getPropertyValue('--border').trim() || 'rgba(255,255,255,0.05)';
+
     const pad = { top: 20, right: 20, bottom: 50, left: 60 };
     const chartW = w - pad.left - pad.right;
     const chartH = h - pad.top - pad.bottom;
@@ -86,7 +96,7 @@ export function drawTrendChart(canvas, data) {
     const barW = groupW * 0.3;
 
     // Grid lines
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.strokeStyle = gridColor;
     ctx.lineWidth = 1;
     for (let i = 0; i <= 4; i++) {
         const y = pad.top + (chartH / 4) * i;
@@ -97,7 +107,7 @@ export function drawTrendChart(canvas, data) {
 
         // Y-axis labels
         const val = maxVal - (maxVal / 4) * i;
-        ctx.fillStyle = '#64748b';
+        ctx.fillStyle = mutedColor;
         ctx.font = '400 11px Inter, sans-serif';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
@@ -126,7 +136,7 @@ export function drawTrendChart(canvas, data) {
         ctx.fill();
 
         // X-axis label
-        ctx.fillStyle = '#94a3b8';
+        ctx.fillStyle = secondaryColor;
         ctx.font = '500 12px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
@@ -139,13 +149,13 @@ export function drawTrendChart(canvas, data) {
 
     ctx.fillStyle = '#34d399';
     ctx.fillRect(w / 2 - 80, legendY - 4, 10, 10);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = secondaryColor;
     ctx.textAlign = 'left';
     ctx.fillText('Income', w / 2 - 65, legendY + 2);
 
     ctx.fillStyle = '#f87171';
     ctx.fillRect(w / 2 + 10, legendY - 4, 10, 10);
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = secondaryColor;
     ctx.fillText('Expense', w / 2 + 25, legendY + 2);
 }
 

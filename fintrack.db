@@ -1,0 +1,333 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "Food \u0026 Dining",
+      "icon": "🍔",
+      "color": "#e17055",
+      "type": "expense"
+    },
+    {
+      "id": 2,
+      "name": "Transport",
+      "icon": "🚗",
+      "color": "#0984e3",
+      "type": "expense"
+    },
+    {
+      "id": 3,
+      "name": "Entertainment",
+      "icon": "🎬",
+      "color": "#6c5ce7",
+      "type": "expense"
+    },
+    {
+      "id": 4,
+      "name": "Bills \u0026 Utilities",
+      "icon": "💡",
+      "color": "#fdcb6e",
+      "type": "expense"
+    },
+    {
+      "id": 5,
+      "name": "Shopping",
+      "icon": "🛍️",
+      "color": "#e84393",
+      "type": "expense"
+    },
+    {
+      "id": 6,
+      "name": "Health",
+      "icon": "💊",
+      "color": "#00b894",
+      "type": "expense"
+    },
+    {
+      "id": 7,
+      "name": "Education",
+      "icon": "📚",
+      "color": "#00cec9",
+      "type": "expense"
+    },
+    {
+      "id": 8,
+      "name": "Other Expense",
+      "icon": "📦",
+      "color": "#636e72",
+      "type": "expense"
+    },
+    {
+      "id": 9,
+      "name": "Salary",
+      "icon": "💰",
+      "color": "#00b894",
+      "type": "income"
+    },
+    {
+      "id": 10,
+      "name": "Freelance",
+      "icon": "💻",
+      "color": "#0984e3",
+      "type": "income"
+    },
+    {
+      "id": 11,
+      "name": "Investment",
+      "icon": "📈",
+      "color": "#6c5ce7",
+      "type": "income"
+    },
+    {
+      "id": 12,
+      "name": "Other Income",
+      "icon": "🎁",
+      "color": "#fdcb6e",
+      "type": "income"
+    }
+  ],
+  "transactions": [
+    {
+      "id": 23,
+      "amount": 100,
+      "type": "expense",
+      "category_id": 8,
+      "category": "Other Expense",
+      "description": "eid ",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T13:41:30.173154718+06:00"
+    },
+    {
+      "id": 24,
+      "amount": 1000,
+      "type": "income",
+      "category_id": 12,
+      "category": "Other Income",
+      "description": "eid",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T13:41:50.838913954+06:00"
+    },
+    {
+      "id": 25,
+      "amount": 500,
+      "type": "income",
+      "category_id": 12,
+      "category": "Other Income",
+      "description": "eid",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T13:42:07.557863876+06:00"
+    },
+    {
+      "id": 26,
+      "amount": 200,
+      "type": "income",
+      "category_id": 12,
+      "category": "Other Income",
+      "description": "eid",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T13:42:22.063885649+06:00"
+    },
+    {
+      "id": 27,
+      "amount": 100,
+      "type": "expense",
+      "category_id": 8,
+      "category": "Other Expense",
+      "description": "eid",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T13:42:50.717670634+06:00"
+    },
+    {
+      "id": 29,
+      "amount": 500,
+      "type": "expense",
+      "category_id": 8,
+      "category": "Other Expense",
+      "description": "eid_b",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T13:46:15.59107737+06:00"
+    },
+    {
+      "id": 30,
+      "amount": 50,
+      "type": "income",
+      "category_id": 12,
+      "category": "Other Income",
+      "description": "eid_b",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T13:46:37.724068542+06:00"
+    },
+    {
+      "id": 31,
+      "amount": 1082,
+      "type": "income",
+      "category_id": 9,
+      "category": "Salary",
+      "description": "salary_b",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T13:47:09.25808053+06:00"
+    },
+    {
+      "id": 32,
+      "amount": 105,
+      "type": "expense",
+      "category_id": 8,
+      "category": "Other Expense",
+      "description": "eid_b",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T13:47:46.534461052+06:00"
+    },
+    {
+      "id": 33,
+      "amount": 500,
+      "type": "income",
+      "category_id": 12,
+      "category": "Other Income",
+      "description": "boro aunty ",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T19:55:40.797167906+06:00"
+    },
+    {
+      "id": 34,
+      "amount": 500,
+      "type": "income",
+      "category_id": 12,
+      "category": "Other Income",
+      "description": "atul apu",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T19:55:58.276144683+06:00"
+    },
+    {
+      "id": 35,
+      "amount": 500,
+      "type": "income",
+      "category_id": 12,
+      "category": "Other Income",
+      "description": "farzu apu",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T19:56:15.244551385+06:00"
+    },
+    {
+      "id": 36,
+      "amount": 300,
+      "type": "income",
+      "category_id": 12,
+      "category": "Other Income",
+      "description": "sajib bhaiya ",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T19:56:56.233695074+06:00"
+    },
+    {
+      "id": 37,
+      "amount": 500,
+      "type": "income",
+      "category_id": 12,
+      "category": "Other Income",
+      "description": "shahin aunty",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T19:57:37.31007693+06:00"
+    },
+    {
+      "id": 38,
+      "amount": 100,
+      "type": "expense",
+      "category_id": 8,
+      "category": "Other Expense",
+      "description": "minha",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T19:58:11.18748192+06:00"
+    },
+    {
+      "id": 40,
+      "amount": 100,
+      "type": "expense",
+      "category_id": 8,
+      "category": "Other Expense",
+      "description": "farzu picchi",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T19:58:51.489371092+06:00"
+    },
+    {
+      "id": 41,
+      "amount": 100,
+      "type": "expense",
+      "category_id": 8,
+      "category": "Other Expense",
+      "description": " sajib bhaiya picchi",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T19:59:31.166779582+06:00"
+    },
+    {
+      "id": 42,
+      "amount": 100,
+      "type": "expense",
+      "category_id": 8,
+      "category": "Other Expense",
+      "description": "atul picchi",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T20:00:06.088902218+06:00"
+    },
+    {
+      "id": 43,
+      "amount": 100,
+      "type": "expense",
+      "category_id": 8,
+      "category": "Other Expense",
+      "description": "ferdousi picchi",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T20:00:26.823413239+06:00"
+    },
+    {
+      "id": 44,
+      "amount": 3200,
+      "type": "income",
+      "category_id": 9,
+      "category": "Salary",
+      "description": "",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T20:02:52.790290118+06:00"
+    },
+    {
+      "id": 45,
+      "amount": 140,
+      "type": "expense",
+      "category_id": 2,
+      "category": "Transport",
+      "description": "",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T20:06:30.015907668+06:00"
+    },
+    {
+      "id": 46,
+      "amount": 60,
+      "type": "income",
+      "category_id": 9,
+      "category": "Salary",
+      "description": "",
+      "date": "2026-03-21",
+      "created_at": "2026-03-21T20:11:07.400252563+06:00"
+    }
+  ],
+  "budgets": null,
+  "users": [
+    {
+      "id": 2,
+      "username": "labib",
+      "password_hash": "0a2e5e03d616ebc2568aa7a71cc8ae1aff01c4ff56ba22bd5fba44c8ba4ca98b"
+    }
+  ],
+  "sessions": [
+    {
+      "token": "bbc3b995d1aa83f703ce2635013f4bd778cb71e460d214f32b1c5c285bdc542a",
+      "user_id": 2,
+      "created_at": "2026-03-21T13:33:14+06:00"
+    },
+    {
+      "token": "b234a794eaa210695af763399b9abf5d03300031d1585fa1398c6ff6d23e2fd3",
+      "user_id": 2,
+      "created_at": "2026-03-21T13:38:17+06:00"
+    }
+  ],
+  "next_txn_id": 47,
+  "next_budget_id": 1,
+  "next_user_id": 3
+}

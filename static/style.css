@@ -55,9 +55,66 @@
     --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
+[data-theme="light"] {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #f1f5f9;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f8fafc;
+    --bg-input: #ffffff;
+    --bg-modal: rgba(0, 0, 0, 0.4);
+
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --border: rgba(0, 0, 0, 0.08);
+    --border-focus: rgba(139, 92, 246, 0.5);
+
+    --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="midnight"] {
+    --bg-primary: #020617;
+    --bg-secondary: #0f172a;
+    --bg-card: #1e293b;
+    --bg-card-hover: #334155;
+    --bg-input: #0f172a;
+    --bg-modal: rgba(2, 6, 23, 0.8);
+
+    --accent-start: #38bdf8;
+    --accent-end: #818cf8;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.15);
+    --accent-hover: #7dd3fc;
+
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --border: rgba(255, 255, 255, 0.08);
+}
+
+.theme-picker {
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    padding: 6px 10px;
+    font-family: var(--font);
+    font-size: 0.85rem;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-right: 12px;
+}
+.theme-picker:focus {
+    border-color: var(--accent);
+}
+
 html {
     font-size: 16px;
     scroll-behavior: smooth;
+    background-color: var(--bg-primary);
 }
 
 body {
@@ -94,6 +151,10 @@ body::before {
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border-bottom: 1px solid var(--border);
+}
+
+[data-theme="light"] #app-header {
+    background: rgba(255, 255, 255, 0.75);
 }
 
 .header-left {
@@ -138,6 +199,76 @@ body::before {
     display: flex;
     align-items: center;
     gap: 16px;
+}
+
+/* ======== Profile Dropdown ======== */
+.profile-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.profile-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.2s;
+}
+
+.profile-avatar:hover {
+    border-color: var(--accent);
+    transform: scale(1.05);
+}
+
+.profile-dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 54px;
+    background: var(--bg-card);
+    min-width: 220px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    z-index: 100;
+    padding: 16px;
+    flex-direction: column;
+    gap: 12px;
+    /* Add a small arrow pointing up */
+}
+
+.profile-dropdown-content::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    right: 15px;
+    width: 10px;
+    height: 10px;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    border-left: 1px solid var(--border);
+    transform: rotate(45deg);
+}
+
+.profile-menu:hover .profile-dropdown-content,
+.profile-menu:focus-within .profile-dropdown-content {
+    display: flex;
+}
+
+.profile-dropdown-content .theme-picker {
+    margin: 0;
+    width: 100%;
+}
+
+.profile-dropdown-content button {
+    margin: 0;
+    width: 100%;
 }
 
 .month-selector {
@@ -796,6 +927,68 @@ body::before {
     padding: 32px 20px;
     color: var(--text-muted);
     font-size: 0.9rem;
+}
+
+/* ======== Fun Animations ======== */
+#fallout-container {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 140px;
+    height: 180px;
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(50px);
+    transition: opacity 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#fallout-container.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+#vault-boy {
+    width: 100%;
+    height: auto;
+    border-radius: 60px 60px 20px 20px; /* Makes the white background look like a neat curved frame */
+    border: 2px solid var(--border-focus);
+    filter: drop-shadow(0 0 15px var(--accent-hover));
+    animation: nod 2s infinite ease-in-out;
+}
+
+[data-theme="light"] #vault-boy {
+    mix-blend-mode: multiply; /* Magically removes the white background on light surfaces */
+    border: none;
+    filter: none;
+    border-radius: 0;
+}
+
+#coin-drop {
+    position: absolute;
+    top: -40px;
+    left: 45px;
+    font-size: 2.2rem;
+    opacity: 0;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+}
+
+#fallout-container.active #coin-drop {
+    animation: dropCoin 1.8s ease-in forwards;
+}
+
+@keyframes dropCoin {
+    0% { transform: translateY(-50px) scale(1.5) rotate(0deg); opacity: 0; }
+    20% { opacity: 1; }
+    40% { transform: translateY(-20px) scale(1.2) rotate(180deg); opacity: 1; }
+    80% { transform: translateY(110px) scale(0.8) rotate(540deg); opacity: 1; }
+    85% { transform: translateY(120px) scale(0) rotate(720deg); opacity: 0; }
+    100% { transform: translateY(130px) scale(0) rotate(720deg); opacity: 0; }
+}
+
+@keyframes nod {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(4px) scale(1.02); }
 }
 
 /* ======== Toast Notifications ======== */

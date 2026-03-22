@@ -57,3 +57,18 @@ type MonthlyTrend struct {
 	Income  float64 `json:"income"`
 	Expense float64 `json:"expense"`
 }
+
+// User represents an application user.
+type User struct {
+	ID           int64  `json:"id"`
+	Username     string `json:"username"`
+	GoogleID     string `json:"google_id,omitempty"`
+	PasswordHash string `json:"password_hash"` // Never sent to client in API responses
+}
+
+// Session represents an active user session.
+type Session struct {
+	Token     string `json:"token"`
+	UserID    int64  `json:"user_id"`
+	CreatedAt string `json:"created_at"`
+}

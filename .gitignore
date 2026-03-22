@@ -18,6 +18,4 @@
 go.work
 
 # Ignore sqlite DB or JSON data files for local testing
-data.json
-fintrack.db
-*.db
+# Database files are now tracked

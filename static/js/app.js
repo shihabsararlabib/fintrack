@@ -11,7 +11,24 @@ async function loadCategories() {
     populateCategorySelects();
 }
 
+async function verifySession() {
+    try {
+        const res = await fetch('/api/auth/me');
+        if (!res.ok) {
+            window.location.replace('/login.html');
+            return false;
+        }
+        return true;
+    } catch {
+        window.location.replace('/login.html');
+        return false;
+    }
+}
+
 async function init() {
+    const isAuthed = await verifySession();
+    if (!isAuthed) return;
+
     updateMonthLabel();
     await loadCategories();
     setupEvents();
