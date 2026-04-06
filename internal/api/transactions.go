@@ -11,13 +11,15 @@ import (
 )
 
 func (s *Server) handleTransactions(w http.ResponseWriter, r *http.Request) {
+	userID := userIDFromContext(r)
+
 	switch r.Method {
 	case http.MethodGet:
 		month := r.URL.Query().Get("month")
 		if month == "" {
 			month = currentMonth()
 		}
-		txns, err := s.db.GetTransactions(month)
+		txns, err := s.db.GetTransactions(userID, month)
 		if err != nil {
 			writeError(w, 500, err.Error())
 			return
@@ -44,7 +46,7 @@ func (s *Server) handleTransactions(w http.ResponseWriter, r *http.Request) {
 		if t.Date == "" {
 			t.Date = time.Now().Format("2006-01-02")
 		}
-		if err := s.db.CreateTransaction(&t); err != nil {
+		if err := s.db.CreateTransaction(userID, &t); err != nil {
 			writeError(w, 500, err.Error())
 			return
 		}
@@ -60,13 +62,14 @@ func (s *Server) handleTransactionByID(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 405, "method not allowed")
 		return
 	}
+	userID := userIDFromContext(r)
 	parts := strings.Split(strings.TrimPrefix(r.URL.Path, "/api/transactions/"), "/")
 	id, err := strconv.ParseInt(parts[0], 10, 64)
 	if err != nil {
 		writeError(w, 400, "invalid id")
 		return
 	}
-	if err := s.db.DeleteTransaction(id); err != nil {
+	if err := s.db.DeleteTransaction(userID, id); err != nil {
 		writeError(w, 404, err.Error())
 		return
 	}

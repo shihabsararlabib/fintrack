@@ -17,5 +17,8 @@
 # Go workspace file
 go.work
 
-# Ignore sqlite DB or JSON data files for local testing
-# Database files are now tracked
+# Compiled binary
+server
+
+# JSON datastore (contains user data, should not be committed)
+fintrack.db

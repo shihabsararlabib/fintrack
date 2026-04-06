@@ -88,6 +88,7 @@
   "transactions": [
     {
       "id": 23,
+      "user_id": 0,
       "amount": 100,
       "type": "expense",
       "category_id": 8,
@@ -98,6 +99,7 @@
     },
     {
       "id": 24,
+      "user_id": 0,
       "amount": 1000,
       "type": "income",
       "category_id": 12,
@@ -108,6 +110,7 @@
     },
     {
       "id": 25,
+      "user_id": 0,
       "amount": 500,
       "type": "income",
       "category_id": 12,
@@ -118,6 +121,7 @@
     },
     {
       "id": 26,
+      "user_id": 0,
       "amount": 200,
       "type": "income",
       "category_id": 12,
@@ -128,6 +132,7 @@
     },
     {
       "id": 27,
+      "user_id": 0,
       "amount": 100,
       "type": "expense",
       "category_id": 8,
@@ -138,6 +143,7 @@
     },
     {
       "id": 29,
+      "user_id": 0,
       "amount": 500,
       "type": "expense",
       "category_id": 8,
@@ -148,6 +154,7 @@
     },
     {
       "id": 30,
+      "user_id": 0,
       "amount": 50,
       "type": "income",
       "category_id": 12,
@@ -158,6 +165,7 @@
     },
     {
       "id": 31,
+      "user_id": 0,
       "amount": 1082,
       "type": "income",
       "category_id": 9,
@@ -168,6 +176,7 @@
     },
     {
       "id": 32,
+      "user_id": 0,
       "amount": 105,
       "type": "expense",
       "category_id": 8,
@@ -178,6 +187,7 @@
     },
     {
       "id": 33,
+      "user_id": 0,
       "amount": 500,
       "type": "income",
       "category_id": 12,
@@ -188,6 +198,7 @@
     },
     {
       "id": 34,
+      "user_id": 0,
       "amount": 500,
       "type": "income",
       "category_id": 12,
@@ -198,6 +209,7 @@
     },
     {
       "id": 35,
+      "user_id": 0,
       "amount": 500,
       "type": "income",
       "category_id": 12,
@@ -208,6 +220,7 @@
     },
     {
       "id": 36,
+      "user_id": 0,
       "amount": 300,
       "type": "income",
       "category_id": 12,
@@ -218,6 +231,7 @@
     },
     {
       "id": 37,
+      "user_id": 0,
       "amount": 500,
       "type": "income",
       "category_id": 12,
@@ -228,6 +242,7 @@
     },
     {
       "id": 38,
+      "user_id": 0,
       "amount": 100,
       "type": "expense",
       "category_id": 8,
@@ -238,6 +253,7 @@
     },
     {
       "id": 40,
+      "user_id": 0,
       "amount": 100,
       "type": "expense",
       "category_id": 8,
@@ -248,6 +264,7 @@
     },
     {
       "id": 41,
+      "user_id": 0,
       "amount": 100,
       "type": "expense",
       "category_id": 8,
@@ -258,6 +275,7 @@
     },
     {
       "id": 42,
+      "user_id": 0,
       "amount": 100,
       "type": "expense",
       "category_id": 8,
@@ -268,6 +286,7 @@
     },
     {
       "id": 43,
+      "user_id": 0,
       "amount": 100,
       "type": "expense",
       "category_id": 8,
@@ -278,6 +297,7 @@
     },
     {
       "id": 44,
+      "user_id": 0,
       "amount": 3200,
       "type": "income",
       "category_id": 9,
@@ -288,6 +308,7 @@
     },
     {
       "id": 45,
+      "user_id": 0,
       "amount": 140,
       "type": "expense",
       "category_id": 2,
@@ -298,6 +319,7 @@
     },
     {
       "id": 46,
+      "user_id": 0,
       "amount": 60,
       "type": "income",
       "category_id": 9,
@@ -313,6 +335,11 @@
       "id": 2,
       "username": "labib",
       "password_hash": "0a2e5e03d616ebc2568aa7a71cc8ae1aff01c4ff56ba22bd5fba44c8ba4ca98b"
+    },
+    {
+      "id": 3,
+      "username": "labib123",
+      "password_hash": "8cb96e254d53f2bb31a163b4ee807d73:b6d27fa4fcd98cf8eec801d382767ed7b2f2597c436fcea5ea91a5ac4bbf9f3a"
     }
   ],
   "sessions": [
@@ -329,5 +356,5 @@
   ],
   "next_txn_id": 47,
   "next_budget_id": 1,
-  "next_user_id": 3
+  "next_user_id": 4
 }

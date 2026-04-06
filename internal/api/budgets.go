@@ -8,13 +8,15 @@ import (
 )
 
 func (s *Server) handleBudgets(w http.ResponseWriter, r *http.Request) {
+	userID := userIDFromContext(r)
+
 	switch r.Method {
 	case http.MethodGet:
 		month := r.URL.Query().Get("month")
 		if month == "" {
 			month = currentMonth()
 		}
-		budgets, err := s.db.GetBudgets(month)
+		budgets, err := s.db.GetBudgets(userID, month)
 		if err != nil {
 			writeError(w, 500, err.Error())
 			return
@@ -37,7 +39,7 @@ func (s *Server) handleBudgets(w http.ResponseWriter, r *http.Request) {
 		if b.Month == "" {
 			b.Month = currentMonth()
 		}
-		if err := s.db.UpsertBudget(&b); err != nil {
+		if err := s.db.UpsertBudget(userID, &b); err != nil {
 			writeError(w, 500, err.Error())
 			return
 		}

@@ -11,11 +11,12 @@ func (s *Server) handleSummary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 405, "method not allowed")
 		return
 	}
+	userID := userIDFromContext(r)
 	month := r.URL.Query().Get("month")
 	if month == "" {
 		month = currentMonth()
 	}
-	summary, err := s.db.GetSummary(month)
+	summary, err := s.db.GetSummary(userID, month)
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return
@@ -28,11 +29,12 @@ func (s *Server) handleCategoryBreakdown(w http.ResponseWriter, r *http.Request)
 		writeError(w, 405, "method not allowed")
 		return
 	}
+	userID := userIDFromContext(r)
 	month := r.URL.Query().Get("month")
 	if month == "" {
 		month = currentMonth()
 	}
-	data, err := s.db.GetCategoryBreakdown(month)
+	data, err := s.db.GetCategoryBreakdown(userID, month)
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return
@@ -48,11 +50,12 @@ func (s *Server) handleTrend(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 405, "method not allowed")
 		return
 	}
+	userID := userIDFromContext(r)
 	month := r.URL.Query().Get("month")
 	if month == "" {
 		month = currentMonth()
 	}
-	data, err := s.db.GetMonthlyTrend(month)
+	data, err := s.db.GetMonthlyTrend(userID, month)
 	if err != nil {
 		writeError(w, 500, err.Error())
 		return

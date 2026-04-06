@@ -18,11 +18,39 @@ type DB struct {
 	data store
 }
 
+// storageUser is the DB-internal representation of a user that includes the
+// password hash. The public models.User uses json:"-" for PasswordHash to
+// prevent accidental API leakage.
+type storageUser struct {
+	ID           int64  `json:"id"`
+	Username     string `json:"username"`
+	GoogleID     string `json:"google_id,omitempty"`
+	PasswordHash string `json:"password_hash"`
+}
+
+func toStorageUser(u models.User) storageUser {
+	return storageUser{
+		ID:           u.ID,
+		Username:     u.Username,
+		GoogleID:     u.GoogleID,
+		PasswordHash: u.PasswordHash,
+	}
+}
+
+func fromStorageUser(su storageUser) models.User {
+	return models.User{
+		ID:           su.ID,
+		Username:     su.Username,
+		GoogleID:     su.GoogleID,
+		PasswordHash: su.PasswordHash,
+	}
+}
+
 type store struct {
 	Categories   []models.Category    `json:"categories"`
 	Transactions []models.Transaction `json:"transactions"`
 	Budgets      []models.Budget      `json:"budgets"`
-	Users        []models.User        `json:"users"`
+	Users        []storageUser        `json:"users"`
 	Sessions     []models.Session     `json:"sessions"`
 	NextTxnID    int64                `json:"next_txn_id"`
 	NextBudgetID int64                `json:"next_budget_id"`
@@ -99,6 +127,8 @@ func (d *DB) GetCategories() ([]models.Category, error) {
 	return out, nil
 }
 
+// categoryName returns the category name for a given ID.
+// IMPORTANT: Caller must hold d.mu (read or write lock).
 func (d *DB) categoryName(id int64) string {
 	for _, c := range d.data.Categories {
 		if c.ID == id {

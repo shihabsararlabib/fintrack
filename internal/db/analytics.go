@@ -13,13 +13,13 @@ import (
 // Analytics
 // ---------------------------------------------------------------------------
 
-func (d *DB) GetSummary(month string) (*models.Summary, error) {
+func (d *DB) GetSummary(userID int64, month string) (*models.Summary, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
 
 	s := &models.Summary{}
 	for _, t := range d.data.Transactions {
-		if !strings.HasPrefix(t.Date, month) {
+		if t.UserID != userID || !strings.HasPrefix(t.Date, month) {
 			continue
 		}
 		if t.Type == "income" {
@@ -35,7 +35,7 @@ func (d *DB) GetSummary(month string) (*models.Summary, error) {
 	return s, nil
 }
 
-func (d *DB) GetCategoryBreakdown(month string) ([]models.CategoryBreakdown, error) {
+func (d *DB) GetCategoryBreakdown(userID int64, month string) ([]models.CategoryBreakdown, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
 
@@ -43,7 +43,7 @@ func (d *DB) GetCategoryBreakdown(month string) ([]models.CategoryBreakdown, err
 	var grandTotal float64
 
 	for _, t := range d.data.Transactions {
-		if t.Type != "expense" || !strings.HasPrefix(t.Date, month) {
+		if t.UserID != userID || t.Type != "expense" || !strings.HasPrefix(t.Date, month) {
 			continue
 		}
 		catTotals[t.CategoryID] += t.Amount
@@ -76,16 +76,28 @@ func (d *DB) GetCategoryBreakdown(month string) ([]models.CategoryBreakdown, err
 	return items, nil
 }
 
-func (d *DB) GetMonthlyTrend(currentMonth string) ([]models.MonthlyTrend, error) {
+func (d *DB) GetMonthlyTrend(userID int64, currentMonth string) ([]models.MonthlyTrend, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
 
+	// Validate month format
+	if len(currentMonth) < 7 {
+		return nil, fmt.Errorf("invalid month format: %q (expected YYYY-MM)", currentMonth)
+	}
+
 	// Generate last 6 months
 	parts := strings.Split(currentMonth, "-")
+	if len(parts) < 2 {
+		return nil, fmt.Errorf("invalid month format: %q (expected YYYY-MM)", currentMonth)
+	}
 	year := 0
 	month := 0
 	fmt.Sscanf(parts[0], "%d", &year)
 	fmt.Sscanf(parts[1], "%d", &month)
+
+	if year == 0 || month == 0 {
+		return nil, fmt.Errorf("invalid month format: %q (expected YYYY-MM)", currentMonth)
+	}
 
 	var months []string
 	for i := 5; i >= 0; i-- {
@@ -93,10 +105,16 @@ func (d *DB) GetMonthlyTrend(currentMonth string) ([]models.MonthlyTrend, error)
 		months = append(months, t.Format("2006-01"))
 	}
 
-	// Aggregate
+	// Aggregate this user's data
 	incomeByMonth := make(map[string]float64)
 	expenseByMonth := make(map[string]float64)
 	for _, t := range d.data.Transactions {
+		if t.UserID != userID {
+			continue
+		}
+		if len(t.Date) < 7 {
+			continue // skip malformed dates
+		}
 		ym := t.Date[:7] // YYYY-MM
 		if t.Type == "income" {
 			incomeByMonth[ym] += t.Amount

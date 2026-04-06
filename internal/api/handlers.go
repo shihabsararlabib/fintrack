@@ -1,14 +1,18 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
-	"strings"
 	"time"
 
 	"fintrack/internal/config"
 	"fintrack/internal/db"
 )
+
+type contextKey string
+
+const userIDKey contextKey = "userID"
 
 // Server holds dependencies for HTTP handlers.
 type Server struct {
@@ -43,6 +47,7 @@ func (s *Server) RegisterRoutes(mux *http.ServeMux) {
 }
 
 // requireAuth wraps a handler to check for a valid session cookie.
+// It injects the authenticated user ID into the request context.
 func (s *Server) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie("session")
@@ -50,12 +55,21 @@ func (s *Server) requireAuth(next http.HandlerFunc) http.HandlerFunc {
 			writeError(w, 401, "not authenticated")
 			return
 		}
-		if _, err := s.db.GetSession(cookie.Value); err != nil {
+		session, err := s.db.GetSession(cookie.Value)
+		if err != nil {
 			writeError(w, 401, "session expired")
 			return
 		}
-		next(w, r)
+		// Inject user ID into context for downstream handlers
+		ctx := context.WithValue(r.Context(), userIDKey, session.UserID)
+		next(w, r.WithContext(ctx))
 	}
+}
+
+// userIDFromContext extracts the authenticated user ID from the request context.
+func userIDFromContext(r *http.Request) int64 {
+	v, _ := r.Context().Value(userIDKey).(int64)
+	return v
 }
 
 // ---------------------------------------------------------------------------
@@ -97,9 +111,4 @@ func (s *Server) ServeProtectedPage(filePath string) http.HandlerFunc {
 		w.Header().Set("Cache-Control", "no-store")
 		http.ServeFile(w, r, filePath)
 	}
-}
-
-// Helper to check if a path starts with a prefix — used in middleware
-func hasPrefix(path, prefix string) bool {
-	return strings.HasPrefix(path, prefix)
 }

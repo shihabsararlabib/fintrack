@@ -2,10 +2,13 @@ package api
 
 import (
 	"bytes"
+	"crypto/rand"
 	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"net/url"
 )
@@ -19,9 +22,37 @@ type authRequest struct {
 	Password string `json:"password"`
 }
 
-func hashPassword(password string) string {
-	h := sha256.Sum256([]byte(password))
-	return hex.EncodeToString(h[:])
+// hashPassword creates a salted SHA-256 hash. The format is "salt:hash"
+// where salt is 16 random bytes (hex-encoded). This is a significant
+// improvement over the previous unsalted SHA-256, making rainbow-table
+// attacks infeasible. For production at scale, consider golang.org/x/crypto/bcrypt.
+func hashPassword(password string) (string, error) {
+	salt := make([]byte, 16)
+	if _, err := rand.Read(salt); err != nil {
+		return "", err
+	}
+	saltHex := hex.EncodeToString(salt)
+	h := sha256.Sum256(append(salt, []byte(password)...))
+	return saltHex + ":" + hex.EncodeToString(h[:]), nil
+}
+
+// checkPassword verifies a password against a "salt:hash" string.
+func checkPassword(password, stored string) bool {
+	// Split salt:hash
+	parts := bytes.SplitN([]byte(stored), []byte(":"), 2)
+	if len(parts) != 2 {
+		return false
+	}
+	salt, err := hex.DecodeString(string(parts[0]))
+	if err != nil {
+		return false
+	}
+	expected, err := hex.DecodeString(string(parts[1]))
+	if err != nil {
+		return false
+	}
+	h := sha256.Sum256(append(salt, []byte(password)...))
+	return subtle.ConstantTimeCompare(h[:], expected) == 1
 }
 
 func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
@@ -44,7 +75,13 @@ func (s *Server) handleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := s.db.CreateUser(req.Username, hashPassword(req.Password))
+	hashed, err := hashPassword(req.Password)
+	if err != nil {
+		writeError(w, 500, "failed to hash password")
+		return
+	}
+
+	user, err := s.db.CreateUser(req.Username, hashed)
 	if err != nil {
 		writeError(w, 409, err.Error())
 		return
@@ -85,7 +122,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user, err := s.db.GetUserByUsername(req.Username)
-	if err != nil || user.PasswordHash != hashPassword(req.Password) {
+	if err != nil || !checkPassword(req.Password, user.PasswordHash) {
 		writeError(w, 401, "invalid username or password")
 		return
 	}
@@ -119,7 +156,7 @@ func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request) {
 
 	cookie, err := r.Cookie("session")
 	if err == nil {
-		s.db.DeleteSession(cookie.Value)
+		_ = s.db.DeleteSession(cookie.Value)
 	}
 
 	http.SetCookie(w, &http.Cookie{
@@ -189,12 +226,18 @@ func (s *Server) handleGoogleCallback(w http.ResponseWriter, r *http.Request) {
 	data.Set("grant_type", "authorization_code")
 	data.Set("redirect_uri", s.cfg.GoogleCallbackURL)
 
-	req, _ := http.NewRequest("POST", "https://oauth2.googleapis.com/token", bytes.NewBufferString(data.Encode()))
+	req, err := http.NewRequest("POST", "https://oauth2.googleapis.com/token", bytes.NewBufferString(data.Encode()))
+	if err != nil {
+		log.Printf("google oauth: failed to create token request: %v", err)
+		writeError(w, 500, "failed to exchange token")
+		return
+	}
 	req.Header.Add("Content-Type", "application/x-www-form-urlencoded")
 
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
+		log.Printf("google oauth: token exchange failed: %v", err)
 		writeError(w, 500, "failed to exchange token")
 		return
 	}
@@ -209,10 +252,16 @@ func (s *Server) handleGoogleCallback(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Get user info
-	req2, _ := http.NewRequest("GET", "https://www.googleapis.com/oauth2/v2/userinfo", nil)
+	req2, err := http.NewRequest("GET", "https://www.googleapis.com/oauth2/v2/userinfo", nil)
+	if err != nil {
+		log.Printf("google oauth: failed to create userinfo request: %v", err)
+		writeError(w, 500, "failed to fetch user profile")
+		return
+	}
 	req2.Header.Add("Authorization", "Bearer "+tokenRes.AccessToken)
 	resp2, err := client.Do(req2)
 	if err != nil {
+		log.Printf("google oauth: userinfo fetch failed: %v", err)
 		writeError(w, 500, "failed to fetch user profile")
 		return
 	}
@@ -233,7 +282,13 @@ func (s *Server) handleGoogleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, _ := s.db.CreateSession(user.ID)
+	token, err := s.db.CreateSession(user.ID)
+	if err != nil {
+		log.Printf("google oauth: failed to create session for user %d: %v", user.ID, err)
+		writeError(w, 500, "failed to create session")
+		return
+	}
+
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session",
 		Value:    token,

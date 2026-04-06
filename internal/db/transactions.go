@@ -13,24 +13,28 @@ import (
 // Transactions
 // ---------------------------------------------------------------------------
 
-func (d *DB) CreateTransaction(t *models.Transaction) error {
+func (d *DB) CreateTransaction(userID int64, t *models.Transaction) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
 	t.ID = d.data.NextTxnID
 	d.data.NextTxnID++
+	t.UserID = userID
 	t.CreatedAt = time.Now()
 	t.Category = d.categoryName(t.CategoryID)
 	d.data.Transactions = append(d.data.Transactions, *t)
 	return d.flush()
 }
 
-func (d *DB) GetTransactions(month string) ([]models.Transaction, error) {
+func (d *DB) GetTransactions(userID int64, month string) ([]models.Transaction, error) {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
 
 	var out []models.Transaction
 	for _, t := range d.data.Transactions {
+		if t.UserID != userID {
+			continue
+		}
 		if month != "" && !strings.HasPrefix(t.Date, month) {
 			continue
 		}
@@ -46,12 +50,12 @@ func (d *DB) GetTransactions(month string) ([]models.Transaction, error) {
 	return out, nil
 }
 
-func (d *DB) DeleteTransaction(id int64) error {
+func (d *DB) DeleteTransaction(userID, id int64) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
 	for i, t := range d.data.Transactions {
-		if t.ID == id {
+		if t.ID == id && t.UserID == userID {
 			d.data.Transactions = append(d.data.Transactions[:i], d.data.Transactions[i+1:]...)
 			return d.flush()
 		}
@@ -59,7 +63,7 @@ func (d *DB) DeleteTransaction(id int64) error {
 	return fmt.Errorf("transaction %d not found", id)
 }
 
-func (d *DB) BulkCreateTransactions(txns []models.Transaction) (int, error) {
+func (d *DB) BulkCreateTransactions(userID int64, txns []models.Transaction) (int, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
@@ -67,6 +71,7 @@ func (d *DB) BulkCreateTransactions(txns []models.Transaction) (int, error) {
 	for _, t := range txns {
 		t.ID = d.data.NextTxnID
 		d.data.NextTxnID++
+		t.UserID = userID
 		t.CreatedAt = time.Now()
 		t.Category = d.categoryName(t.CategoryID)
 		d.data.Transactions = append(d.data.Transactions, t)

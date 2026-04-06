@@ -5,6 +5,7 @@ import "time"
 // Transaction represents a financial transaction (income or expense).
 type Transaction struct {
 	ID          int64     `json:"id"`
+	UserID      int64     `json:"user_id"`
 	Amount      float64   `json:"amount"`
 	Type        string    `json:"type"` // "income" or "expense"
 	CategoryID  int64     `json:"category_id"`
@@ -26,6 +27,7 @@ type Category struct {
 // Budget represents a monthly budget for a category.
 type Budget struct {
 	ID           int64   `json:"id"`
+	UserID       int64   `json:"user_id"`
 	CategoryID   int64   `json:"category_id"`
 	Category     string  `json:"category,omitempty"`
 	MonthlyLimit float64 `json:"monthly_limit"`
@@ -63,7 +65,7 @@ type User struct {
 	ID           int64  `json:"id"`
 	Username     string `json:"username"`
 	GoogleID     string `json:"google_id,omitempty"`
-	PasswordHash string `json:"password_hash"` // Never sent to client in API responses
+	PasswordHash string `json:"-"` // Never marshalled to API responses
 }
 
 // Session represents an active user session.

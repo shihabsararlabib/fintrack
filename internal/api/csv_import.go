@@ -31,6 +31,8 @@ func (s *Server) handleCSVImport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	userID := userIDFromContext(r)
+
 	// Limit upload size to 10MB
 	r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
 
@@ -129,7 +131,7 @@ func (s *Server) handleCSVImport(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	count, err := s.db.BulkCreateTransactions(txns)
+	count, err := s.db.BulkCreateTransactions(userID, txns)
 	if err != nil {
 		writeError(w, 500, "import failed: "+err.Error())
 		return
